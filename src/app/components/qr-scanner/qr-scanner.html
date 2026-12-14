@@ -1,63 +1,307 @@
 
-<div class="min-h-screen bg-slate-50 text-slate-900 px-4 py-6 sm:px-6">
+<div class="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 sm:px-6">
   <div class="mx-auto w-full max-w-3xl">
 
     <!-- HEADER -->
-    <header class="mb-6 flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5">
-      <button
-        type="button"
-        (click)="closeScanner()"
-        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-xl text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-900">
-        ←
-      </button>
-
-      <div class="min-w-0 flex-1">
-        <span class="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-extrabold tracking-wider text-blue-700">
-          {{ scanType === 'testing' ? 'STEP 1' : 'STEP 2' }}
-        </span>
-
-        <h1 class="mt-2 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
-          {{ scanType === 'testing' ? 'Testing Label' : 'Wooden Factory' }}
+    <header
+      class="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-5"
+    >
+      <div>
+        <h1 class="text-lg font-bold sm:text-xl">
+          QR Scanner
         </h1>
 
         <p class="mt-1 text-sm text-slate-500">
-          {{ scanType === 'testing'
-            ? 'Scan the Testing Label QR code using the barcode scanner'
-            : 'Scan the Wooden Factory QR code using the barcode scanner'
-          }}
+          {{ scanType === 'testing' ? 'Testing Label Scanner' : 'Wooden Factory Scanner' }}
         </p>
       </div>
+
+      <button
+        type="button"
+        (click)="closeScanner()"
+        class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+        aria-label="Close scanner"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
     </header>
 
-    <!-- SCANNER INPUT -->
-    @if (!scannedData) {
-      <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
-
-        <div class="border-b border-slate-100 bg-slate-50 px-5 py-5 sm:px-6">
-          <div class="flex items-center gap-3">
-            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-xl">
-              ▦
-            </div>
-
-            <div>
-              <h2 class="font-extrabold text-slate-900">
-                QR Code Scanner
-              </h2>
-              <p class="mt-1 text-xs text-slate-500">
-                Hardware scanner is ready
-              </p>
-            </div>
-
-            <div class="ml-auto flex items-center gap-2">
-              <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500"></span>
-              <span class="text-xs font-bold text-emerald-600">Ready</span>
-            </div>
+    <!-- MODE SELECTION -->
+    @if (!scanMode && !scannedData) {
+      <section
+        class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+      >
+        <div class="mb-6 text-center">
+          <div
+            class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-8 w-8"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.7"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 8h3v3H7zM14 8h3v3h-3zM7 14h3v3H7zM14 14h3v3h-3z"
+              />
+            </svg>
           </div>
+
+          <h2 class="text-xl font-bold">
+            Choose Scanner Mode
+          </h2>
+
+          <p class="mt-2 text-sm text-slate-500">
+            Select how you want to scan the QR Code.
+          </p>
         </div>
 
-        <div class="p-5 sm:p-6">
-          <label for="qrInput" class="mb-3 block text-sm font-bold text-slate-700">
-            {{ scanType === 'testing' ? 'Testing QR Code' : 'Wooden Factory QR Code' }}
+        <div class="grid gap-4 sm:grid-cols-2">
+
+          <!-- CAMERA OPTION -->
+          <button
+            type="button"
+            (click)="selectMode('camera')"
+            class="group rounded-2xl border border-slate-200 p-5 text-left transition hover:border-blue-400 hover:bg-blue-50"
+          >
+            <div
+              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700 transition group-hover:bg-blue-200"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M3 8.25A2.25 2.25 0 015.25 6h1.379a2.25 2.25 0 001.591-.659l.56-.56A2.25 2.25 0 0110.371 4h3.258a2.25 2.25 0 011.591.659l.56.56A2.25 2.25 0 0017.371 6h1.379A2.25 2.25 0 0121 8.25v9.5A2.25 2.25 0 0118.75 20H5.25A2.25 2.25 0 013 17.75v-9.5z"
+                />
+                <circle cx="12" cy="13" r="3.25" />
+              </svg>
+            </div>
+
+            <h3 class="font-bold text-slate-900">
+              Camera Scanner
+            </h3>
+
+            <p class="mt-2 text-sm text-slate-500">
+              Scan QR Codes using your device camera or upload an image.
+            </p>
+          </button>
+
+          <!-- HARDWARE OPTION -->
+          <button
+            type="button"
+            (click)="selectMode('hardware')"
+            class="group rounded-2xl border border-slate-200 p-5 text-left transition hover:border-emerald-400 hover:bg-emerald-50"
+          >
+            <div
+              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 transition group-hover:bg-emerald-200"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 9v6M10 9v6M13 9v6M16 9v6"
+                />
+              </svg>
+            </div>
+
+            <h3 class="font-bold text-slate-900">
+              Hardware Scanner
+            </h3>
+
+            <p class="mt-2 text-sm text-slate-500">
+              Scan using an external USB or Bluetooth QR scanner.
+            </p>
+          </button>
+
+        </div>
+      </section>
+    }
+
+    <!-- CAMERA SCANNER -->
+    @if (scanMode === 'camera' && !scannedData) {
+      <section
+        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+      >
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold">
+              Camera Scanner
+            </h2>
+
+            <p class="mt-1 text-sm text-slate-500">
+              Point your camera at the QR Code.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            (click)="changeScanner()"
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
+          >
+            Change Mode
+          </button>
+        </div>
+
+        <!-- CAMERA PREVIEW -->
+        <div
+          class="relative overflow-hidden rounded-2xl bg-slate-950"
+        >
+          <video
+            #videoElement
+            autoplay
+            muted
+            playsinline
+            class="block aspect-square w-full object-cover sm:aspect-video"
+          ></video>
+
+          <!-- CAMERA OVERLAY -->
+          <div
+            class="pointer-events-none absolute inset-0 flex items-center justify-center"
+          >
+            <div
+              class="relative h-52 w-52 max-w-[70%] rounded-2xl border-2 border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,0.25)] sm:h-64 sm:w-64"
+            >
+              <span class="absolute -left-1 -top-1 h-6 w-6 rounded-tl-lg border-l-4 border-t-4 border-blue-400"></span>
+              <span class="absolute -right-1 -top-1 h-6 w-6 rounded-tr-lg border-r-4 border-t-4 border-blue-400"></span>
+              <span class="absolute -bottom-1 -left-1 h-6 w-6 rounded-bl-lg border-b-4 border-l-4 border-blue-400"></span>
+              <span class="absolute -bottom-1 -right-1 h-6 w-6 rounded-br-lg border-b-4 border-r-4 border-blue-400"></span>
+            </div>
+          </div>
+
+          <!-- LOADING OVERLAY -->
+          @if (isLoading) {
+            <div
+              class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/70 text-white"
+            >
+              <div
+                class="h-9 w-9 animate-spin rounded-full border-4 border-white/30 border-t-white"
+              ></div>
+
+              <p class="mt-3 text-sm font-medium">
+                {{ statusMessage || 'Please wait...' }}
+              </p>
+            </div>
+          }
+        </div>
+
+        <!-- CAMERA STATUS -->
+        <div class="mt-4 flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3">
+          <span
+            class="h-2.5 w-2.5 rounded-full"
+            [class.bg-green-500]="!errorMessage && !isLoading"
+            [class.bg-blue-500]="isLoading"
+            [class.bg-red-500]="!!errorMessage"
+          ></span>
+
+          <p class="text-sm text-slate-600">
+            {{ errorMessage || statusMessage || 'Camera is ready. Scan the QR Code.' }}
+          </p>
+        </div>
+
+        <!-- IMAGE UPLOAD -->
+        <div class="mt-5">
+          <input
+            #qrImageInput
+            type="file"
+            accept="image/*"
+            class="hidden"
+            (change)="onImageSelected($event)"
+          />
+
+          <button
+            type="button"
+            (click)="openImagePicker()"
+            [disabled]="isLoading"
+            class="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-4 py-4 text-sm font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 8.25L12 3.75m0 0L7.5 8.25M12 3.75v12"
+              />
+            </svg>
+
+            Upload QR Image
+          </button>
+
+          <p class="mt-2 text-center text-xs text-slate-500">
+            Or upload an image containing a QR Code from your device.
+          </p>
+        </div>
+      </section>
+    }
+
+    <!-- HARDWARE SCANNER -->
+    @if (scanMode === 'hardware' && !scannedData) {
+      <section
+        class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      >
+        <div class="mb-5 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold">
+              Hardware Scanner
+            </h2>
+
+            <p class="mt-1 text-sm text-slate-500">
+              Scan using your external QR device.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            (click)="changeScanner()"
+            class="rounded-lg px-3 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50"
+          >
+            Change Mode
+          </button>
+        </div>
+
+        <!-- INPUT -->
+        <div>
+          <label
+            for="qrInput"
+            class="mb-2 block text-sm font-semibold text-slate-700"
+          >
+            QR Code Data
           </label>
 
           <input
@@ -65,122 +309,131 @@
             id="qrInput"
             type="text"
             autocomplete="off"
-            spellcheck="false"
-            autofocus
+            placeholder="Scan QR Code here..."
             (keydown.enter)="onScannerEnter($event)"
-            placeholder="Scan QR code here..."
-            class="h-16 w-full rounded-xl border-2 border-slate-200 bg-slate-50 px-4 text-base font-semibold text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 sm:text-lg"
+            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
           />
-<button
-  type="button"
-  (click)="onScannerNext()"
-  class="mt-4 flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-blue-600 px-5 font-bold text-white shadow-md shadow-blue-200 transition hover:bg-blue-700 active:scale-[0.99]">
-
-  <span>
-    {{ scanType === 'testing' ? 'Next: Wooden Factory' : 'Process QR Code' }}
-  </span>
-
-  <span class="text-xl">→</span>
-
-</button>
-
-          <div class="mt-4 flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
-            <span class="text-lg">ℹ</span>
-            <div>
-
-
-              <p class="text-sm font-bold text-blue-900">
-                Ready to scan
-              </p>
-              <p class="mt-1 text-xs leading-relaxed text-blue-700">
-                Point your hardware QR scanner at the QR code.
-                The scanned data will appear automatically in this field.
-              </p>
-              <p class="mt-2 text-xs font-semibold text-blue-700">
-                Pressing Enter after scanning will process the QR code.
-              </p>
-            </div>
-          </div>
         </div>
 
-        @if (statusMessage) {
-          <div class="border-t border-slate-100 bg-slate-50 px-4 py-3 text-center text-sm text-slate-500">
-            {{ statusMessage }}
-          </div>
-        }
+        <!-- STATUS -->
+        <div
+          class="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3"
+        >
+          <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+
+          <p class="text-sm font-medium text-emerald-700">
+            Ready to scan
+          </p>
+        </div>
+
+        <!-- NEXT BUTTON -->
+        <button
+          type="button"
+          (click)="onScannerNext()"
+          class="mt-5 w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+        >
+          Next
+        </button>
       </section>
     }
 
     <!-- SCANNED RESULT -->
     @if (scannedData) {
-      <section class="overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-lg">
-
-        <div class="flex items-center gap-4 border-b border-slate-100 bg-emerald-50 px-5 py-5 sm:px-6">
-          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xl font-bold text-emerald-600">
-            ✓
+      <section
+        class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+      >
+        <div class="mb-6 text-center">
+          <div
+            class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-9 w-9"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
           </div>
 
-          <div>
-            <span class="text-[11px] font-bold tracking-wider text-emerald-600">
-              QR CODE
-            </span>
-            <h2 class="mt-0.5 text-lg font-extrabold text-slate-900">
-              Scanned Successfully
-            </h2>
+          <h2 class="text-xl font-bold text-slate-900">
+            QR Code Scanned Successfully
+          </h2>
+
+          <p class="mt-2 text-sm text-slate-500">
+            Drum Number extracted successfully.
+          </p>
+        </div>
+
+        <!-- DRUM NUMBER -->
+        <div
+          class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center"
+        >
+          <p class="text-sm font-medium text-emerald-700">
+            Drum Number
+          </p>
+
+          <p
+            class="mt-2 text-3xl font-extrabold tracking-wider text-emerald-800"
+          >
+            {{ extractedDrumNumber }}
+          </p>
+        </div>
+
+        <!-- RAW QR DATA -->
+        <div class="mt-5">
+          <p class="mb-2 text-sm font-semibold text-slate-700">
+            Raw QR Data
+          </p>
+
+          <div
+            class="break-all rounded-xl bg-slate-100 p-4 text-sm text-slate-600"
+          >
+            {{ scannedData }}
           </div>
         </div>
 
-        <div class="p-5 sm:p-6">
-          <div class="mb-5">
-            <span class="inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-extrabold tracking-wider text-blue-700">
-              {{ scanType === 'testing' ? 'TESTING LABEL' : 'WOODEN FACTORY' }}
-            </span>
-          </div>
-
-          <!-- DRUM NUMBER -->
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Drum Number
-            </span>
-
-            <strong class="mt-3 block break-all text-3xl font-extrabold tracking-wide text-slate-900 sm:text-4xl">
-              {{ extractedDrumNumber }}
-            </strong>
-          </div>
-
-          <!-- RAW DATA -->
-          <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200">
-            <div class="border-b border-slate-100 bg-slate-50 px-4 py-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                QR Data
-              </span>
-            </div>
-
-            <div class="break-all bg-white px-4 py-4 font-mono text-sm leading-relaxed text-slate-600">
-              {{ scannedData }}
-            </div>
-          </div>
-
-          @if (scanType === 'testing') {
-            <button
-              type="button"
-              (click)="goToWooden()"
-              class="mt-5 flex w-full items-center justify-center gap-3 rounded-xl bg-blue-600 px-5 py-3.5 font-bold text-white shadow-md shadow-blue-200 transition hover:bg-blue-700 active:scale-[0.99]">
-              <span>Go to Wooden Factory</span>
-              <span class="text-xl">→</span>
-            </button>
-          }
-        </div>
+        <!-- GO TO WOODEN -->
+        @if (scanType === 'testing') {
+          <button
+            type="button"
+            (click)="goToWooden()"
+            class="mt-6 w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+          >
+            Go to Wooden Factory
+          </button>
+        }
       </section>
     }
 
-    <!-- ERROR -->
-    @if (errorMessage) {
-      <div class="mt-5 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-100 font-bold">
-          !
-        </span>
-        <span>{{ errorMessage }}</span>
+    <!-- ERROR MESSAGE -->
+    @if (errorMessage && scanMode !== 'camera') {
+      <div
+        class="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="mt-0.5 h-5 w-5 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 8v4m0 4h.01"
+          />
+        </svg>
+
+        <p>{{ errorMessage }}</p>
       </div>
     }
 
